@@ -22,7 +22,8 @@ const MAX_POLJE = 300;
 const MIN_FILL_MS = 3000;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-const FROM = 'Bulevar.IT sajt <onboarding@resend.dev>';
+// Posle verifikacije domena u Resendu: u Vercelu postaviti CONTACT_FROM = "Bulevar.IT sajt <upit@bulevarit.com>"
+const FROM = process.env.CONTACT_FROM || 'Bulevar.IT sajt <onboarding@resend.dev>';
 
 /* ───────────────────────── baza ───────────────────────── */
 

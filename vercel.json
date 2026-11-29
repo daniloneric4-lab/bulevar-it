@@ -9,5 +9,22 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/usluge",
+      "destination": "/#services",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio",
+      "destination": "/#portfolio",
+      "permanent": true
+    },
+    {
+      "source": "/ponuda-google-ads",
+      "destination": "/",
+      "permanent": true
+    }
   ]
 }
