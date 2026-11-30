@@ -16,6 +16,27 @@ const reduceMotion = () =>
   window.matchMedia &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* ── Mobile-only settle (telefon): kada skrol stane, započet decode se završi do kraja
+   i ostaje dekodiran, da tekst nikad ne ostane "zaglavljen" u šifri. Desktop netaknut. ── */
+let _phoneMql = null;
+function isPhone() {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  if (!_phoneMql) _phoneMql = window.matchMedia('(max-width: 767px)');
+  return _phoneMql.matches;
+}
+// Po elementu: tajmer se resetuje samo kada se stanje (q) promeni, pa i animacije koje
+// zovu render svaki frejm sa istim q ipak "dođu do kraja" posle kratke pauze.
+function scheduleSettle(el, token, fn) {
+  if (el._sdSettleTok === token && el._sdSettleT) return;
+  if (el._sdSettleT) clearTimeout(el._sdSettleT);
+  el._sdSettleTok = token;
+  el._sdSettleT = setTimeout(() => {
+    el._sdSettleT = 0;
+    el._sdSettleTok = null;
+    try { fn(); } catch (e) { /* noop */ }
+  }, 220);
+}
+
 export function escHtml(s) {
   return String(s || '')
     .replace(/&/g, '&amp;')
@@ -41,6 +62,24 @@ export function renderScrollDecode(el, text, q, finalHtml = null, noiseCount = 4
       el._sdKey = 'empty';
     }
     return;
+  }
+
+  if (isPhone()) {
+    const latchKey = 'd:' + str + '|' + (finalHtml || '');
+    if (q <= 0) {
+      el._sdLatch = null;
+    } else if (q < 1) {
+      if (el._sdLatch === latchKey) {
+        q = 1;
+      } else {
+        scheduleSettle(el, latchKey + '@' + q, () => {
+          el._sdLatch = latchKey;
+          renderScrollDecode(el, text, 1, finalHtml, noiseCount);
+        });
+      }
+    } else {
+      el._sdLatch = latchKey;
+    }
   }
 
   if (reduceMotion() || q >= 1) {
@@ -103,6 +142,20 @@ export function renderScrollScrambleOut(el, text, q, noiseCount = 4) {
     return;
   }
 
+  if (isPhone()) {
+    const tok = 'out:' + str + '@' + q;
+    const endQ = q < 0.5 ? 0 : 1;
+    if (el._sdOutDone === tok) {
+      renderScrollScrambleOut(el, text, endQ, noiseCount);
+      return;
+    }
+    scheduleSettle(el, tok, () => {
+      el._sdOutDone = tok;
+      el._sdKey = '';
+      renderScrollScrambleOut(el, text, endQ, noiseCount);
+    });
+  }
+
   const n = str.length;
   const d = Math.floor(q * n);
   const keep = Math.max(0, n - d);
@@ -129,6 +182,23 @@ export function renderScrollMorph(el, oldStr, newStr, q, noiseCount = 3) {
   if (!el) return;
   const a = String(oldStr || '');
   const b = String(newStr || '');
+  if (isPhone()) {
+    const latchKey = 'm:' + a + '->' + b;
+    if (q <= 0) {
+      el._sdLatch = null;
+    } else if (q < 1) {
+      if (el._sdLatch === latchKey) {
+        q = 1;
+      } else {
+        scheduleSettle(el, latchKey + '@' + q, () => {
+          el._sdLatch = latchKey;
+          renderScrollMorph(el, oldStr, newStr, 1, noiseCount);
+        });
+      }
+    } else {
+      el._sdLatch = latchKey;
+    }
+  }
   if (reduceMotion() || q >= 1) {
     const k1 = 'm1:' + b;
     if (el._sdKey !== k1) {
@@ -219,6 +289,22 @@ export function renderRichScrollDecode(el, q) {
   if (!info || !info.segments.length) return;
 
   const { segments, totalChars } = info;
+  if (isPhone()) {
+    if (q <= 0) {
+      info.latched = false;
+    } else if (q < 1) {
+      if (info.latched) {
+        q = 1;
+      } else {
+        scheduleSettle(el, 'r@' + q, () => {
+          info.latched = true;
+          renderRichScrollDecode(el, 1);
+        });
+      }
+    } else {
+      info.latched = true;
+    }
+  }
   if (reduceMotion() || q >= 1) {
     if (info.lastKey !== 'done') {
       segments.forEach((seg) => {

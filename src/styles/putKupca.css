@@ -1313,3 +1313,35 @@ input[type=range] {
     padding-top: 28px;
   }
 }
+
+/* ── Telefon (≤767px) — samo mobilne korekcije, desktop netaknut ── */
+@media (max-width: 767px) {
+  /* Prekidač Smeštaj/Dostava poravnat sa manjim navom */
+  #ojsw {
+    top: 16px;
+    height: 32px;
+  }
+  #ojsw button {
+    padding: 4px 8px;
+  }
+
+  /* "180 €" / "1.780 din" uvek u jednom redu */
+  #exp .val .row {
+    flex-wrap: nowrap;
+  }
+  #exp .val .k {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  #exp .val .tot {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 28px;
+  }
+
+  /* Naslovi-oznake bez jedne reči same u drugom redu (npr. "OTVORI") */
+  .blk .tag {
+    text-wrap: balance;
+    letter-spacing: 0.14em;
+  }
+}
