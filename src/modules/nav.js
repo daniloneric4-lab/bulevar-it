@@ -348,11 +348,17 @@ export function initNav() {
   });
 
   // Unified programmatic scroll to section
+  // Telefon (≤767px): skok na sekciju bez dugog smooth-scroll-a i bez teškog refresh-a (desktop netaknut)
+  const isPhoneNav = () => !!(window.matchMedia && window.matchMedia('(max-width: 767px)').matches);
+
   const scrollToSection = (rawId, immediate = false) => {
     const cleanId = (rawId || '').replace(/^#/, '').trim();
     if (!cleanId) return;
 
-    if (window.ScrollTrigger) {
+    const phoneNav = isPhoneNav();
+    if (phoneNav) immediate = true;
+
+    if (window.ScrollTrigger && !phoneNav) {
       window.ScrollTrigger.refresh();
     }
 
@@ -427,6 +433,20 @@ export function initNav() {
       e.preventDefault();
       const targetId = href.slice(1);
       const wasMobileOpen = nav.classList.contains('is-open');
+      if (wasMobileOpen && isPhoneNav()) {
+        // Sačekaj da history.back() (zatvaranje menija) završi, pa tek onda skoči
+        let done = false;
+        const go = () => {
+          if (done) return;
+          done = true;
+          window.removeEventListener('popstate', go);
+          requestAnimationFrame(() => scrollToSection(targetId, true));
+        };
+        window.addEventListener('popstate', go);
+        closeMobileMenu();
+        setTimeout(go, 250);
+        return;
+      }
       closeMobileMenu();
       setTimeout(() => {
         scrollToSection(targetId, false);

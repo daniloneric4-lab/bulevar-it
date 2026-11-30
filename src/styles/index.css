@@ -2316,3 +2316,29 @@ body.nav-open-lock {
     margin-top: 8px;
   }
 }
+
+/* ── Telefon (≤767px): manji, kompaktniji nav da ne prekriva sadržaj. Desktop netaknut. ── */
+@media (max-width: 767px) {
+  .nav {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    max-width: calc(100vw - 20px);
+    height: 44px;
+    padding: 0 6px 0 14px;
+  }
+
+  .nav__logo {
+    font-size: 1.02rem;
+  }
+
+  .nav__toggle {
+    width: 32px;
+    height: 32px;
+  }
+
+  .nav__toggle-bar {
+    width: 15px;
+    margin: 2px 0;
+  }
+}
